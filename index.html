@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Creppygram</title>
+  <script src="https://cloudflare.com"></script>
+  <style>
+    :root { --bg:#0e1621; --side:#17212b; --panel:#242f3d; --acc:#5288c1; --btn:#2b5278; --out:#2b5278; --in:#182533; --txt:#f5f5f5; --mut:#7f91a4; --brd:#101921; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    body { background:var(--bg); color:var(--txt); height:100vh; overflow:hidden; display:flex; flex-direction:column; }
+    button { cursor:pointer; border:none; outline:none; color:inherit; font-family:inherit; }
+    input { outline:none; border:none; color:var(--txt); font-family:inherit; }
+    #auth { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; padding:20px; text-align:center; background:radial-gradient(circle at top,#1b2838 0%,#0e1621 70%); }
+    .logo { width:104px; height:104px; border-radius:50%; background:linear-gradient(135deg,#3390ec,#7c3aed); display:flex; align-items:center; justify-content:center; margin-bottom:18px; box-shadow:0 10px 30px rgba(51,144,236,.35); }
+    .title { font-size:25px; font-weight:700; margin-bottom:8px; }
+    .sub { color:var(--mut); font-size:14px; max-width:320px; margin-bottom:22px; line-height:1.4; }
+    .box { width:100%; max-width:340px; display:flex; flex-direction:column; gap:12px; }
+    .inp { background:var(--side); border:1px solid #2b3949; padding:14px 16px; border-radius:12px; font-size:16px; width:100%; }
+    .inp:focus { border-color:var(--acc); }
+    .btn { background:#3390ec; padding:14px; border-radius:12px; font-size:15px; font-weight:600; text-transform:uppercase; }
+    .err { color:#ff595a; font-size:13px; min-height:18px; }
+    #app { display:none; height:100vh; width:100%; }
+    .sidebar { width:340px; background:var(--side); border-right:1px solid var(--brd); display:flex; flex-direction:column; height:100%; }
+    .s-head { padding:12px 16px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--brd); }
+    .menu-btn { background:transparent; font-size:22px; color:var(--mut); padding:4px 8px; }
+    .s-inp { background:var(--panel); padding:9px 14px; border-radius:20px; font-size:14px; flex:1; }
+    .chats { flex:1; overflow-y:auto; }
+    .c-item { display:flex; align-items:center; gap:12px; padding:10px 14px; cursor:pointer; border-bottom:1px solid rgba(255,255,255,.02); }
+    .c-item:hover, .c-item.active { background:var(--btn); }
+    .ava { width:46px; height:46px; border-radius:50%; background:linear-gradient(135deg,#3390ec,#2563eb); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px; flex-shrink:0; }
+    .c-info { flex:1; min-width:0; }
+    .c-name { font-weight:600; font-size:15px; display:flex; align-items:center; gap:5px; }
+    .c-prev { font-size:13px; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:3px; }
+    .main { flex:1; display:flex; flex-direction:column; height:100%; background:var(--bg); }
+    .c-top { background:var(--side); padding:10px 16px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--brd); min-height:60px; }
+    .back { display:none; background:transparent; font-size:20px; color:var(--mut); padding-right:6px; }
+    .msgs { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:8px; }
+    .msg { max-width:75%; padding:9px 14px; border-radius:14px; font-size:15px; line-height:1.4; word-wrap:break-word; }
+    .msg.in { background:var(--in); align-self:flex-start; border-bottom-left-radius:4px; }
+    .msg.out { background:var(--out); align-self:flex-end; border-bottom-right-radius:4px; }
+    .m-time { font-size:11px; color:rgba(255,255,255,.5); text-align:right; margin-top:3px; }
+    .bar { background:var(--side); padding:10px 14px; display:flex; align-items:center; gap:10px; border-top:1px solid var(--brd); }
+    .m-inp { flex:1; background:transparent; font-size:15px; padding:8px; }
+    .send { background:#3390ec; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; }
+    .backdrop { position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:50; display:none; }
+    .drawer { width:290px; background:var(--side); height:100%; padding:20px; display:flex; flex-direction:column; gap:14px; }
+    .d-item { display:flex; align-items:center; gap:12px; padding:12px; border-radius:10px; font-size:15px; font-weight:500; background:transparent; text-align:left; }
+    .d-item:hover { background:var(--panel); }
+    .ver { background:#3390ec; color:#fff; font-size:10px; padding:2px 5px; border-radius:50%; }
+    .modal { position:fixed; inset:0; background:rgba(0,0,0,.78); z-index:60; display:none; align-items:center; justify-content:center; padding:16px; }
+    .m-card { background:var(--side); border-radius:18px; width:100%; max-width:440px; max-height:88vh; overflow-y:auto; padding:20px; border:1px solid #263342; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .g-card { border-radius:14px; padding:14px; text-align:center; position:relative; border:1px solid rgba(255,255,255,.12); }
+    .l-box { width:86px; height:86px; margin:0 auto 8px; }
+    .tag { position:absolute; top:8px; right:8px; background:rgba(0,0,0,.5); padding:2px 7px; border-radius:8px; font-size:11px; font-weight:700; }
+    @media(max-width:768px){ .sidebar{width:100%;} .main{display:none;width:100%;} #app.open .sidebar{display:none;} #app.open .main{display:flex;} .back{display:block;} }
+  </style>
+</head>
+<body>
+  <div id="auth">
+    <div class="logo"><svg viewBox="0 0 24 24" width="52" height="52" fill="#fff"><path d="M12 2L3 9l9 13 9-13-9-7zm0 3.2L17.5 9h-11L12 5.2z"/></svg></div>
+    <div class="title">Добро пожаловать в Creppygram</div>
+    <div class="sub" id="a-desc">Введите ваш игровой номер (+888 или фри-номер из бота)</div>
+    <div class="box" id="s-phone">
+      <input id="i-phone" class="inp" type="text" value="+888 " placeholder="+888 8888 8888" />
+      <button class="btn" onclick="sendCode()">Продолжить</button>
+      <div class="err" id="e-phone"></div>
+    </div>
+    <div class="box" id="s-code" style="display:none;">
+      <input id="i-code" class="inp" type="number" placeholder="5-значный код из бота" />
+      <button class="btn" onclick="verifyCode()">Войти в Creppygram</button>
+      <button style="background:transparent;color:var(--mut);font-size:13px;" onclick="resetAuth()">← Изменить номер</button>
+      <div class="err" id="e-code"></div>
+    </div>
+  </div>
+
+  <div id="app">
+    <div class="sidebar">
+      <div class="s-head">
+        <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
+        <input class="s-inp" id="q-user" placeholder="Поиск в Creppygram..." oninput="renderUsers()" />
+      </div>
+      <div class="chats" id="chat-list"></div>
+    </div>
+    <div class="main">
+      <div class="c-top">
+        <button class="back" onclick="closeChat()">←</button>
+        <div class="ava" id="c-ava" style="width:40px;height:40px;font-size:15px;">C</div>
+        <div style="flex:1;">
+          <div class="c-name" id="c-name">Creppygram</div>
+          <div class="c-prev" id="c-sub">Выберите чат слева</div>
+        </div>
+      </div>
+      <div class="msgs" id="msgs"></div>
+      <div class="bar" id="bar" style="display:none;">
+        <input class="m-inp" id="m-txt" placeholder="Сообщение..." onkeypress="if(event.key==='Enter') sendMsg()" />
+        <button class="send" onclick="sendMsg()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="backdrop" id="drawer" onclick="if(event.target===this) toggleDrawer(false)">
+    <div class="drawer">
+      <div>
+        <div class="ava" id="m-ava" style="width:58px;height:58px;font-size:22px;margin-bottom:10px;">C</div>
+        <div style="font-weight:700;font-size:17px;" id="m-name">Player</div>
+        <div style="color:var(--acc);font-size:13px;margin-top:2px;" id="m-phone">+888</div>
+      </div>
+      <div style="background:var(--panel);padding:12px;border-radius:12px;display:flex;justify-content:space-around;font-size:14px;">
+        <div>⭐ <b id="m-stars">0</b></div>
+        <div>💠 <b id="m-grams">0</b> GRAM</div>
+      </div>
+      <button class="d-item" onclick="toggleDrawer(false);openModal('m-shop')">🎁 Магазин NFT-подарков</button>
+      <button class="d-item" onclick="toggleDrawer(false);openModal('m-gifts')">🎒 Мои подарки (<span id="g-cnt">0</span>)</button>
+      <button class="d-item" onclick="selectChat(me.tg_id)">🔖 Избранное</button>
+      <button class="d-item" style="color:#ff595a;margin-top:auto;" onclick="logout()">🚪 Выйти</button>
+    </div>
+  </div>
+
+  <div class="modal" id="m-shop" onclick="if(event.target===this) closeModal('m-shop')">
+    <div class="m-card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:14px;font-weight:700;font-size:18px;">
+        <span>🎁 Магазин Creppygram</span><button style="background:transparent;" onclick="closeModal('m-shop')">✕</button>
+      </div>
+      <div class="grid" id="shop-grid"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="m-gifts" onclick="if(event.target===this) closeModal('m-gifts')">
+    <div class="m-card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:14px;font-weight:700;font-size:18px;">
+        <span>🎒 Коллекция NFT</span><button style="background:transparent;" onclick="closeModal('m-gifts')">✕</button>
+      </div>
+      <div class="grid" id="gifts-grid"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
