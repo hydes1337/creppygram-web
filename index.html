@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Creppygram</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+ <script src="https://cloudflare.com"></script>
 <style>
 :root{color-scheme:dark;--bg:#10151f;--panel:#19202d;--hi:#252f41;--ac:#7c8cff;--tx:#eef1f8;--mu:#8b96ab}
 *{box-sizing:border-box;margin:0}
@@ -55,12 +56,25 @@ const save=()=>localStorage.cg_db=JSON.stringify(db);
 const device=localStorage.cg_device||(localStorage.cg_device=crypto.randomUUID());
 let me=localStorage.cg_me, folder='Все', chat=null, phone='', pendingId='';
 const U=()=>db.users[me], isAdmin=id=>ADMINS.includes(String(id));
-const G=(id,name,price,supply,c)=>({id,name,price,supply,c,lottie:null}); // lottie: URL своей анимации
+const U_NOTO = 'https://fonts.' + 'gstatic.com' + '/s/e/notoemoji/latest/';
+const G=(id,name,price,supply,c,hex)=>({id,name,price,supply,c,lottie:hex?U_NOTO+hex+'/lottie.json':null});
 const GIFTS=[
-G('dog','Resistance Hound',3000,100,0),G('frog','Plush Frog',2000,150,110),G('cap','Captain’s Cap',1500,150,220),
-G('cat','Scared Cat',800,150,270),G('peach','Precious Peach',500,150,20),G('car','Low Rider',500,150,340),
-G('watch','Swiss Watch',350,300,45),G('shard','Astral Shard',250,300,190),G('pop','Lol Pop',100,300,310),
-G('bear','Мишка',15,0,30),G('cup','Трофей',50,0,50),G('heart','Сердце',15,0,350),G('santa','Мишка-Санта',50,0,0),G('tree','Ёлка',50,0,140)];
+  G('dog','Resistance Hound',3000,100,0,'1f436'),
+  G('frog','Plush Frog',2000,150,110,'1f438'),
+  G('cap','Captain’s Cap',1500,150,220,'1f9e2'),
+  G('cat','Scared Cat',800,150,270,'1f640'),
+  G('peach','Precious Peach',500,150,20,'1f351'),
+  G('car','Low Rider',500,150,340,'1f697'),
+  G('watch','Swiss Watch',350,300,45,'231a'),
+  G('shard','Astral Shard',250,300,190,'1f48e'),
+  G('pop','Lol Pop',100,300,310,'1f36d'),
+  G('bear','Мишка',15,0,30,'1f9f8'),
+  G('cup','Трофей',50,0,50,'1f3c6'),
+  G('heart','Сердце',15,0,350,'2764_fe0f'),
+  G('santa','Мишка-Санта',50,0,0,'1f385'),
+  G('tree','Ёлка',50,0,140,'1f384')
+];
+ 
 const gift=id=>GIFTS.find(g=>g.id===id);
 // Точки расширения для шага 2
 window.Creppy={modules:{creppyUp:null,channel:'@creppygram',auction:null,advent:null},register(n,fn){this.modules[n]=fn}};
