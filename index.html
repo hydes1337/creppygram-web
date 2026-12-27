@@ -1,141 +1,209 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Creppygram</title>
-  <script src="https://cloudflare.com"></script>
-  <style>
-    :root { --bg:#0e1621; --side:#17212b; --panel:#242f3d; --acc:#5288c1; --btn:#2b5278; --out:#2b5278; --in:#182533; --txt:#f5f5f5; --mut:#7f91a4; --brd:#101921; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-    body { background:var(--bg); color:var(--txt); height:100vh; overflow:hidden; display:flex; flex-direction:column; }
-    button { cursor:pointer; border:none; outline:none; color:inherit; font-family:inherit; }
-    input { outline:none; border:none; color:var(--txt); font-family:inherit; }
-    #auth { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; padding:20px; text-align:center; background:radial-gradient(circle at top,#1b2838 0%,#0e1621 70%); }
-    .logo { width:104px; height:104px; border-radius:50%; background:linear-gradient(135deg,#3390ec,#7c3aed); display:flex; align-items:center; justify-content:center; margin-bottom:18px; box-shadow:0 10px 30px rgba(51,144,236,.35); }
-    .title { font-size:25px; font-weight:700; margin-bottom:8px; }
-    .sub { color:var(--mut); font-size:14px; max-width:320px; margin-bottom:22px; line-height:1.4; }
-    .box { width:100%; max-width:340px; display:flex; flex-direction:column; gap:12px; }
-    .inp { background:var(--side); border:1px solid #2b3949; padding:14px 16px; border-radius:12px; font-size:16px; width:100%; }
-    .inp:focus { border-color:var(--acc); }
-    .btn { background:#3390ec; padding:14px; border-radius:12px; font-size:15px; font-weight:600; text-transform:uppercase; }
-    .err { color:#ff595a; font-size:13px; min-height:18px; }
-    #app { display:none; height:100vh; width:100%; }
-    .sidebar { width:340px; background:var(--side); border-right:1px solid var(--brd); display:flex; flex-direction:column; height:100%; }
-    .s-head { padding:12px 16px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--brd); }
-    .menu-btn { background:transparent; font-size:22px; color:var(--mut); padding:4px 8px; }
-    .s-inp { background:var(--panel); padding:9px 14px; border-radius:20px; font-size:14px; flex:1; }
-    .chats { flex:1; overflow-y:auto; }
-    .c-item { display:flex; align-items:center; gap:12px; padding:10px 14px; cursor:pointer; border-bottom:1px solid rgba(255,255,255,.02); }
-    .c-item:hover, .c-item.active { background:var(--btn); }
-    .ava { width:46px; height:46px; border-radius:50%; background:linear-gradient(135deg,#3390ec,#2563eb); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px; flex-shrink:0; }
-    .c-info { flex:1; min-width:0; }
-    .c-name { font-weight:600; font-size:15px; display:flex; align-items:center; gap:5px; }
-    .c-prev { font-size:13px; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:3px; }
-    .main { flex:1; display:flex; flex-direction:column; height:100%; background:var(--bg); }
-    .c-top { background:var(--side); padding:10px 16px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--brd); min-height:60px; }
-    .back { display:none; background:transparent; font-size:20px; color:var(--mut); padding-right:6px; }
-    .msgs { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:8px; }
-    .msg { max-width:75%; padding:9px 14px; border-radius:14px; font-size:15px; line-height:1.4; word-wrap:break-word; }
-    .msg.in { background:var(--in); align-self:flex-start; border-bottom-left-radius:4px; }
-    .msg.out { background:var(--out); align-self:flex-end; border-bottom-right-radius:4px; }
-    .m-time { font-size:11px; color:rgba(255,255,255,.5); text-align:right; margin-top:3px; }
-    .bar { background:var(--side); padding:10px 14px; display:flex; align-items:center; gap:10px; border-top:1px solid var(--brd); }
-    .m-inp { flex:1; background:transparent; font-size:15px; padding:8px; }
-    .send { background:#3390ec; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; }
-    .backdrop { position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:50; display:none; }
-    .drawer { width:290px; background:var(--side); height:100%; padding:20px; display:flex; flex-direction:column; gap:14px; }
-    .d-item { display:flex; align-items:center; gap:12px; padding:12px; border-radius:10px; font-size:15px; font-weight:500; background:transparent; text-align:left; }
-    .d-item:hover { background:var(--panel); }
-    .ver { background:#3390ec; color:#fff; font-size:10px; padding:2px 5px; border-radius:50%; }
-    .modal { position:fixed; inset:0; background:rgba(0,0,0,.78); z-index:60; display:none; align-items:center; justify-content:center; padding:16px; }
-    .m-card { background:var(--side); border-radius:18px; width:100%; max-width:440px; max-height:88vh; overflow-y:auto; padding:20px; border:1px solid #263342; }
-    .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-    .g-card { border-radius:14px; padding:14px; text-align:center; position:relative; border:1px solid rgba(255,255,255,.12); }
-    .l-box { width:86px; height:86px; margin:0 auto 8px; }
-    .tag { position:absolute; top:8px; right:8px; background:rgba(0,0,0,.5); padding:2px 7px; border-radius:8px; font-size:11px; font-weight:700; }
-    @media(max-width:768px){ .sidebar{width:100%;} .main{display:none;width:100%;} #app.open .sidebar{display:none;} #app.open .main{display:flex;} .back{display:block;} }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Creppygram</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#10151f;--panel:#19202d;--hi:#252f41;--ac:#7c8cff;--tx:#eef1f8;--mu:#8b96ab}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--tx);font:15px system-ui,sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input,select{font:inherit;color:inherit;border:0;border-radius:10px;padding:10px 12px;background:var(--hi)}
+button{cursor:pointer}.p{background:var(--ac);color:#fff}.d{color:#ff7b86}
+input,select{width:100%}
+#app{display:flex;height:100%}
+aside{width:340px;background:var(--panel);display:flex;flex-direction:column;border-right:1px solid #000}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{display:flex;gap:8px;align-items:center;padding:8px;background:var(--panel)}
+header b{flex:1}
+nav{display:flex;overflow-x:auto;gap:4px;padding:4px 8px;flex:none}
+nav button{background:none;color:var(--mu);white-space:nowrap}nav .on{color:var(--ac);box-shadow:0 2px var(--ac)}
+.list,#msgs{flex:1;overflow:auto}
+.row{display:flex;gap:10px;align-items:center;padding:9px 12px;cursor:pointer}.row:hover,.row.on{background:var(--hi)}
+.row div{min-width:0;flex:1}small{color:var(--mu);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-style:normal;flex:none}
+#msgs{padding:12px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:75%;padding:8px 12px;border-radius:14px;background:var(--panel);align-self:flex-start;overflow-wrap:anywhere}.m.me{align-self:flex-end;background:#4a54a8}
+#send{display:flex;gap:8px;padding:8px}
+#sheet{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:.25s;z-index:5}
+#sheet.on{opacity:1;pointer-events:auto}
+#box{width:min(480px,100%);max-height:90%;overflow:auto;background:var(--panel);border-radius:18px 18px 0 0;padding:16px;transform:translateY(100%);transition:.3s;display:flex;flex-direction:column;gap:10px}
+#sheet.on #box{transform:none}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.gift{border-radius:14px;padding:8px;text-align:center;background-blend-mode:overlay}.gift .an{height:90px}
+.card{padding:16px;border-radius:16px;background:linear-gradient(135deg,#3b47a0,#7a3f9d)}
+.tag{display:inline-block;background:var(--hi);border-radius:8px;padding:3px 8px;margin:2px;font-size:12px}
+.auth{margin:auto;width:min(360px,100%);padding:20px;display:flex;flex-direction:column;gap:10px}
+#back{display:none}
+@media(max-width:700px){aside,main{width:100%;flex:none}#app:not(.chat) main,#app.chat aside{display:none}#back{display:block}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </head>
 <body>
-  <div id="auth">
-    <div class="logo"><svg viewBox="0 0 24 24" width="52" height="52" fill="#fff"><path d="M12 2L3 9l9 13 9-13-9-7zm0 3.2L17.5 9h-11L12 5.2z"/></svg></div>
-    <div class="title">Добро пожаловать в Creppygram</div>
-    <div class="sub" id="a-desc">Введите ваш игровой номер (+888 или фри-номер из бота)</div>
-    <div class="box" id="s-phone">
-      <input id="i-phone" class="inp" type="text" value="+888 " placeholder="+888 8888 8888" />
-      <button class="btn" onclick="sendCode()">Продолжить</button>
-      <div class="err" id="e-phone"></div>
-    </div>
-    <div class="box" id="s-code" style="display:none;">
-      <input id="i-code" class="inp" type="number" placeholder="5-значный код из бота" />
-      <button class="btn" onclick="verifyCode()">Войти в Creppygram</button>
-      <button style="background:transparent;color:var(--mut);font-size:13px;" onclick="resetAuth()">← Изменить номер</button>
-      <div class="err" id="e-code"></div>
-    </div>
-  </div>
+<div id="app"></div>
+<div id="sheet" onclick="if(event.target===this)close_()"><div id="box"></div></div>
+<script>
+const API='https://bottt.hydes1337.workers.dev', ADMINS=['8426650184','8664077232'];
+const BADGES=['Official','Major','Fragment','МРКТ','Portals'];
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const load=(k,d)=>{try{return JSON.parse(localStorage[k])}catch{return d}};
+// Слой данных: замените localStorage на запросы к серверу
+let db=load('cg_db',{users:{},chats:[],sold:{},serial:0});
+const save=()=>localStorage.cg_db=JSON.stringify(db);
+const device=localStorage.cg_device||(localStorage.cg_device=crypto.randomUUID());
+let me=localStorage.cg_me, folder='Все', chat=null, phone='', pendingId='';
+const U=()=>db.users[me], isAdmin=id=>ADMINS.includes(String(id));
+const G=(id,name,price,supply,c)=>({id,name,price,supply,c,lottie:null}); // lottie: URL своей анимации
+const GIFTS=[
+G('dog','Resistance Hound',3000,100,0),G('frog','Plush Frog',2000,150,110),G('cap','Captain’s Cap',1500,150,220),
+G('cat','Scared Cat',800,150,270),G('peach','Precious Peach',500,150,20),G('car','Low Rider',500,150,340),
+G('watch','Swiss Watch',350,300,45),G('shard','Astral Shard',250,300,190),G('pop','Lol Pop',100,300,310),
+G('bear','Мишка',15,0,30),G('cup','Трофей',50,0,50),G('heart','Сердце',15,0,350),G('santa','Мишка-Санта',50,0,0),G('tree','Ёлка',50,0,140)];
+const gift=id=>GIFTS.find(g=>g.id===id);
+// Точки расширения для шага 2
+window.Creppy={modules:{creppyUp:null,channel:'@creppygram',auction:null,advent:null},register(n,fn){this.modules[n]=fn}};
 
-  <div id="app">
-    <div class="sidebar">
-      <div class="s-head">
-        <button class="menu-btn" onclick="toggleDrawer(true)">☰</button>
-        <input class="s-inp" id="q-user" placeholder="Поиск в Creppygram..." oninput="renderUsers()" />
-      </div>
-      <div class="chats" id="chat-list"></div>
-    </div>
-    <div class="main">
-      <div class="c-top">
-        <button class="back" onclick="closeChat()">←</button>
-        <div class="ava" id="c-ava" style="width:40px;height:40px;font-size:15px;">C</div>
-        <div style="flex:1;">
-          <div class="c-name" id="c-name">Creppygram</div>
-          <div class="c-prev" id="c-sub">Выберите чат слева</div>
-        </div>
-      </div>
-      <div class="msgs" id="msgs"></div>
-      <div class="bar" id="bar" style="display:none;">
-        <input class="m-inp" id="m-txt" placeholder="Сообщение..." onkeypress="if(event.key==='Enter') sendMsg()" />
-        <button class="send" onclick="sendMsg()">➤</button>
-      </div>
-    </div>
-  </div>
+function toast(t){alert(t)}
+function sheet(h){$('#box').innerHTML=h;$('#sheet').classList.add('on');anim()}
+function close_(){$('#sheet').classList.remove('on')}
+const av=u=>`<i class="av" style="background:hsl(${+u.hue||230} 55% 45%)">${esc(u.ava||(u.name||'?')[0])}</i>`;
+const checks=u=>u.badges.includes('Official')?' <span style="color:var(--ac)" title="Официальный">✔</span>':'';
 
-  <div class="backdrop" id="drawer" onclick="if(event.target===this) toggleDrawer(false)">
-    <div class="drawer">
-      <div>
-        <div class="ava" id="m-ava" style="width:58px;height:58px;font-size:22px;margin-bottom:10px;">C</div>
-        <div style="font-weight:700;font-size:17px;" id="m-name">Player</div>
-        <div style="color:var(--acc);font-size:13px;margin-top:2px;" id="m-phone">+888</div>
-      </div>
-      <div style="background:var(--panel);padding:12px;border-radius:12px;display:flex;justify-content:space-around;font-size:14px;">
-        <div>⭐ <b id="m-stars">0</b></div>
-        <div>💠 <b id="m-grams">0</b> GRAM</div>
-      </div>
-      <button class="d-item" onclick="toggleDrawer(false);openModal('m-shop')">🎁 Магазин NFT-подарков</button>
-      <button class="d-item" onclick="toggleDrawer(false);openModal('m-gifts')">🎒 Мои подарки (<span id="g-cnt">0</span>)</button>
-      <button class="d-item" onclick="selectChat(me.tg_id)">🔖 Избранное</button>
-      <button class="d-item" style="color:#ff595a;margin-top:auto;" onclick="logout()">🚪 Выйти</button>
-    </div>
-  </div>
+function lottieData(g,h){
+ const k=(a,b)=>({a:1,k:[{t:0,s:a,i:{x:.6,y:1},o:{x:.4,y:0}},{t:45,s:b,i:{x:.6,y:1},o:{x:.4,y:0}},{t:90,s:a}]});
+ const v=x=>({a:0,k:x}), n=GIFTS.indexOf(g)%6+4;
+ const layer=(ind,size,hue,r,s)=>({ty:4,ind,ip:0,op:90,st:0,ks:{o:v(100),p:v([50,50,0]),a:v([0,0,0]),r,s},shapes:[{ty:'gr',it:[
+  {ty:'sr',sy:1,pt:v(n),p:v([0,0]),r:v(0),or:v(size),ir:v(size*.55),os:v(40),is:v(20)},
+  {ty:'fl',c:v(rgb(hue)),o:v(100)},{ty:'tr',p:v([0,0]),a:v([0,0]),s:v([100,100]),r:v(0),o:v(100)}]}]});
+ return{v:'5.7.0',fr:30,ip:0,op:90,w:100,h:100,layers:[layer(1,18,(h+60)%360,k([0],[-90]),k([90,90],[115,115])),layer(2,38,h,k([-12],[12]),k([100,100],[90,90]))]};
+}
+function rgb(h){return[0,8,4].map(n=>{const x=(n+h/30)%12;return .65-.3*Math.max(-1,Math.min(x-3,9-x,1))})}
+function tile(g,it,extra=''){
+ const h=it?.hue??g.c;
+ return`<div class="gift" style="background:${it?.pattern==='Полосы'?'repeating-linear-gradient(45deg,#fff2 0 4px,#0000 4px 16px)':it?.pattern==='Сетка'?'repeating-linear-gradient(0deg,#fff2 0 1px,#0000 1px 14px),repeating-linear-gradient(90deg,#fff2 0 1px,#0000 1px 14px)':'repeating-radial-gradient(circle at 30% 20%,#ffffff22 0 2px,#0000 3px 18px)'},linear-gradient(150deg,hsl(${h} 55% 38%),hsl(${h+50} 55% 18%))${it?.mythic?';box-shadow:0 0 16px gold':''}">
+ <div class="an" data-g="${g.id}" data-h="${h}"></div><b>${esc(g.name)}</b><br>${it?.num?`#${+it.num} ${esc(it.model)}<br>`:''}${extra}</div>`}
+let anims=[];
+function anim(){anims.forEach(a=>a.destroy());anims=[];if(!window.lottie)return;
+ document.querySelectorAll('.an').forEach(el=>{const g=gift(el.dataset.g);anims.push(lottie.loadAnimation({container:el,loop:true,autoplay:true,renderer:'svg',...(g.lottie?{path:g.lottie}:{animationData:lottieData(g,+el.dataset.h)})}))})}
 
-  <div class="modal" id="m-shop" onclick="if(event.target===this) closeModal('m-shop')">
-    <div class="m-card">
-      <div style="display:flex;justify-content:space-between;margin-bottom:14px;font-weight:700;font-size:18px;">
-        <span>🎁 Магазин Creppygram</span><button style="background:transparent;" onclick="closeModal('m-shop')">✕</button>
-      </div>
-      <div class="grid" id="shop-grid"></div>
-    </div>
-  </div>
+// ---------- Авторизация ----------
+function auth(step){
+ const s={phone:`<p>Номер, выданный ботом Creppygram</p><input id="f" placeholder="+888 …" inputmode="tel"><button class="p" onclick="sendCode()">Получить код</button>`,
+ code:`<p>Код из бота Creppygram</p><input id="f" maxlength="5" inputmode="numeric"><button class="p" onclick="verify()">Войти</button><button onclick="auth('phone')">Назад</button>`,
+ reg:`<input id="n" placeholder="Имя"><input id="l" placeholder="Фамилия"><input id="un" placeholder="@username"><select id="a">${['🦊','🐺','🦉','🐙','🌙','⚡'].map(x=>`<option>${x}</option>`).join('')}</select><button class="p" onclick="register()">Создать аккаунт</button>`}[step];
+ $('#app').innerHTML=`<div class="auth"><h1>Creppygram</h1><small style="white-space:normal">Это не Telegram. Никогда не вводите здесь коды и пароли от Telegram.</small>${s}</div>`}
+async function api(path,body){
+ const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok||j.ok===false)throw Error(j.error||'Сервер отклонил запрос');return j}
+async function sendCode(){
+ phone=$('#f').value.replace(/[^\d+]/g,'');
+ if(!/^\+(888|380|7)\d{5,}$/.test(phone))return toast('Номер должен начинаться с +888, +380 или +7');
+ try{await api('/api/send-code',{phone,device_id:device});auth('code')}catch(e){toast(e.message)}}
+async function verify(){
+ const code=$('#f').value;if(!/^\d{5}$/.test(code))return toast('Введите 5 цифр');
+ try{const j=await api('/api/verify-code',{phone,code,device_id:device});
+  pendingId=String(j.tgId??j.tg_id??j.user?.tgId??j.user?.id??'');
+  if(!pendingId)return toast('Сервер не вернул TG ID');
+  const u=db.users[pendingId];
+  if(u){if(u.banned)return toast('Аккаунт заблокирован');login(pendingId)}else auth('reg')
+ }catch(e){toast(e.message)}}
+function register(){
+ const name=$('#n').value.trim(), un=$('#un').value.trim().replace('@','');
+ if(!name||!/^[\p{L}\d_]{4,32}$/u.test(un))return toast('Нужны имя и username (от 4 символов)');
+ if(Object.values(db.users).some(u=>u.un.toLowerCase()===un.toLowerCase()))return toast('Username занят');
+ const banned=!isAdmin(pendingId)&&Object.values(db.users).some(u=>u.device===device);
+ db.users[pendingId]={id:pendingId,name,last:$('#l').value.trim(),un,ava:$('#a').value,phone,device,banned,stars:1000,gram:0,nft:[],badges:isAdmin(pendingId)?['Official']:[],contacts:[],blocked:[]};
+ save();if(banned)return toast('С этого устройства уже есть аккаунт. Новый аккаунт заблокирован.');login(pendingId)}
+function login(id){me=localStorage.cg_me=id;main()}
+function logout(){delete localStorage.cg_me;me=null;close_();auth('phone')}
 
-  <div class="modal" id="m-gifts" onclick="if(event.target===this) closeModal('m-gifts')">
-    <div class="m-card">
-      <div style="display:flex;justify-content:space-between;margin-bottom:14px;font-weight:700;font-size:18px;">
-        <span>🎒 Коллекция NFT</span><button style="background:transparent;" onclick="closeModal('m-gifts')">✕</button>
-      </div>
-      <div class="grid" id="gifts-grid"></div>
-    </div>
-  </div>
+// ---------- Чаты ----------
+const myChats=()=>db.chats.filter(c=>c.members.includes(me));
+const peer=c=>db.users[c.members.find(x=>x!==me)]||U();
+const title=c=>c.title||peer(c).name;
+function main(){
+ const u=U();if(!u||u.banned)return logout();
+ const flags=c=>c.f?.[me]||{};
+ const list=myChats().filter(c=>folder==='Архив'?flags(c).arch:!flags(c).arch&&(folder==='Все'||folder==='Личные'&&!c.title||folder==='Группы'&&c.title));
+ const c=myChats().find(x=>x.id===chat);
+ $('#app').className=c?'chat':'';
+ $('#app').innerHTML=`<aside><header><button onclick="profile(me)" aria-label="Профиль">☰</button><b>Creppygram</b><button onclick="shop()">🎁</button><button onclick="newChat()">✎</button></header>
+ <nav>${['Все','Личные','Группы','Архив'].map(f=>`<button class="${f===folder?'on':''}" onclick="folder='${f}';main()">${f}</button>`).join('')}</nav>
+ <div class="list">${list.map(x=>`<div class="row ${x.id===chat?'on':''}" onclick="chat=${+x.id};main()">${av(x.title?{name:x.title}:peer(x))}<div><b>${esc(title(x))}</b>${flags(x).mute?' 🔕':''}<small>${esc(x.msgs.at(-1)?.t||'Нет сообщений')}</small></div></div>`).join('')||'<p style="padding:20px;color:var(--mu)">Пусто. Нажмите ✎, чтобы начать чат.</p>'}</div></aside>
+ <main>${c?`<header><button id="back" onclick="chat=null;main()">‹</button><b onclick="${c.title?'':`profile('${esc(peer(c).id)}')`}">${esc(title(c))}</b><button onclick="chatMenu()">⋮</button></header>
+ <div id="msgs">${c.msgs.map(m=>`<div class="m ${m.from===me?'me':''}">${esc(m.t)}</div>`).join('')}</div>
+ <form id="send" onsubmit="send(event)"><input id="t" placeholder="Сообщение" autocomplete="off"><button class="p">➤</button></form>`:'<p style="margin:auto;color:var(--mu)">Выберите чат</p>'}</main>`;
+ const m=$('#msgs');if(m)m.scrollTop=m.scrollHeight}
+const cur=()=>db.chats.find(c=>c.id===chat);
+function send(e){e.preventDefault();const t=$('#t').value.trim(), c=cur();if(!t)return;
+ if(!c.title&&(peer(c).blocked.includes(me)||U().blocked.includes(peer(c).id)))return toast('Переписка заблокирована');
+ c.msgs.push({from:me,t});save();main();$('#t').focus()}
+function chatMenu(){const f=cur().f?.[me]||{};sheet(`<b>Настройки чата</b><button onclick="flag('mute')">${f.mute?'Включить':'Выключить'} уведомления</button><button onclick="flag('arch')">${f.arch?'Из архива':'В архив'}</button>`)}
+function flag(k){const c=cur();c.f??={};c.f[me]??={};c.f[me][k]=!c.f[me][k];save();close_();if(k==='arch')chat=null;main()}
+const find=q=>Object.values(db.users).find(u=>!u.banned&&[u.un.toLowerCase(),u.phone,u.id].includes(String(q).trim().replace('@','').toLowerCase()));
+function newChat(){sheet(`<b>Новый чат</b><input id="q" placeholder="@username или номер"><button class="p" onclick="startChat(find($('#q').value))">Открыть чат</button><input id="gt" placeholder="Название группы"><button onclick="group()">Создать группу</button>`)}
+function startChat(u){if(!u)return toast('Игрок не найден');let c=myChats().find(c=>!c.title&&peer(c).id===u.id);
+ if(!c)db.chats.push(c={id:Date.now(),members:[...new Set([me,u.id])],msgs:[]});chat=c.id;save();close_();main()}
+function group(){const t=$('#gt').value.trim();if(!t)return;db.chats.push({id:Date.now(),title:t,members:[me],msgs:[]});save();close_();main()}
 
-  <script src="app.js"></script>
-</body>
-</html>
+// ---------- Профиль и подарки ----------
+function profile(id){const u=db.users[id];if(!u)return;const own=id===me;
+ sheet(`<div style="display:flex;gap:12px;align-items:center">${av(u)}<div style="flex:1"><b>${esc(u.name+' '+u.last)}${checks(u)}</b><small>@${esc(u.un)}</small><small>${esc(u.phone)}</small></div>${own?'':`<button onclick="more('${esc(id)}')">⋮</button>`}</div>
+ <div>${u.badges.map(b=>`<span class="tag">${b==='Official'?'Официальная галочка':'Верифицирован '+esc(b)}</span>`).join('')}</div>
+ ${own?`<div class="card"><b>Wallet</b><p>•••• ${esc(u.id.slice(-4))}</p><h2>${+u.stars} ⭐ · ${+u.gram} GRAM</h2></div><button onclick="transfer()">Перевести</button>`:''}
+ <b>Коллекция</b><div class="grid">${u.nft.map((it,i)=>tile(gift(it.g),it,own?(it.num?'':`<button onclick="upgrade(${i})">Улучшить 25 ⭐</button>`)+(it.num&&!it.mythic?`<button onclick="craft(${i})">Крафт ×3</button>`:''):'')).join('')||'<small>Пока нет подарков</small>'}</div>
+ ${own?`${isAdmin(me)?'<button class="p" onclick="admin()">Админ-панель</button>':''}<button class="d" onclick="logout()">Выйти</button>`:''}`)}
+function more(id){sheet(`<button onclick="rel('contacts','${esc(id)}')">Добавить в контакты</button><button onclick="rel('blocked','${esc(id)}')">Заблокировать / разблокировать</button><button onclick="shop('${esc(id)}')">Подарить подарок</button><button onclick="transfer('${esc(id)}')">Подарить Звёзды</button><button class="d" onclick="report('${esc(id)}')">Пожаловаться</button>`)}
+function rel(k,id){const a=U()[k],i=a.indexOf(id);if(i<0)a.push(id);else if(k==='blocked')a.splice(i,1);save();profile(id)}
+function report(id){const t=prompt('Что случилось?');if(!t)return;(db.reports??=[]).push({from:me,to:id,t});save();toast('Жалоба отправлена админам')}
+function transfer(id){sheet(`<b>Перевод</b><input id="q" placeholder="@username" value="${esc(db.users[id]?.un)}"><input id="s" type="number" min="1" placeholder="Сумма"><select id="c"><option value="stars">Звёзды</option><option value="gram">GRAM</option></select><button class="p" onclick="pay()">Отправить</button>`)}
+function pay(){const to=find($('#q').value),n=Math.floor(+$('#s').value),c=$('#c').value;
+ if(!to||to.id===me||!(n>0)||U()[c]<n)return toast('Проверьте получателя и баланс');
+ U()[c]-=n;to[c]+=n;save();profile(me)}
+function shop(to=me){sheet(`<b>Магазин подарков</b><div class="grid">${GIFTS.filter(g=>!g.hidden).map(g=>{const left=g.supply-(db.sold[g.id]||0);return tile(g,null,`<small>${g.supply?`${left} из ${g.supply}`:'без лимита'}</small><button onclick="buy('${g.id}','${esc(to)}')" ${g.supply&&left<1?'disabled':''}>${g.price} ⭐</button>`)}).join('')}</div>`)}
+function buy(g,to){const x=gift(g);if(U().stars<x.price)return toast('Не хватает Звёзд');if(x.supply&&(db.sold[g]||0)>=x.supply)return;
+ U().stars-=x.price;db.sold[g]=(db.sold[g]||0)+1;db.users[to].nft.push({g});save();toast('Подарок отправлен в коллекцию');shop(to)}
+const rnd=a=>a[Math.random()*a.length|0];
+function upgrade(i){const u=U();if(u.stars<25)return toast('Не хватает Звёзд');u.stars-=25;
+ const it=u.nft[i];Object.assign(it,{num:++db.serial,model:rnd(['Classic','Neon','Frost','Obsidian','Aurora']),hue:Math.random()*360|0});save();
+ sheet('<h1 id="r" style="text-align:center;padding:40px"></h1>');let n=0;
+ const t=setInterval(()=>{const r=$('#r');if(r)r.textContent=rnd(['Classic','Neon','Frost','Obsidian','Aurora']);if(++n>20){clearInterval(t);sheet(tile(gift(it.g),it))}},100)}
+function craft(i){const u=U(),g=u.nft[i].g,same=u.nft.filter(x=>x.g===g&&x.num&&!x.mythic).slice(0,3);
+ if(same.length<3)return toast('Нужно 3 одинаковых NFT');
+ u.nft=u.nft.filter(x=>!same.includes(x));u.nft.push({g,num:++db.serial,model:'Мифический',hue:45,mythic:true});save();profile(me)}
+
+// ---------- Админка ----------
+function admin(){if(!isAdmin(me))return;
+ sheet(`<b>Админ-панель</b><input id="q" placeholder="Игрок: @username, номер или ID">
+ <select id="k"><option value="stars">Звёзды ±</option><option value="gram">GRAM ±</option><option value="phone">Номер</option><option value="un">Username</option><option value="nft">NFT (id: ${GIFTS.map(g=>g.id)})</option><option value="badges">Верификация (${BADGES})</option><option value="premium">Премиум Адвент (+ / -)</option><option value="ban">Снести аккаунт</option></select>
+ <input id="v" placeholder="Значение (с минусом — забрать)"><button class="p" onclick="apply()">Применить</button>
+ <b>Жалобы</b>${(db.reports||[]).map(r=>`<small>@${esc(db.users[r.to]?.un)}: ${esc(r.t)}</small>`).join('')||'<small>Нет</small>'}
+ <b>Группы и каналы</b>${db.chats.filter(c=>c.title).map(c=>`<button class="d" onclick="delChat(${+c.id})">Удалить «${esc(c.title)}»</button>`).join('')}`)}
+function delChat(id){if(!isAdmin(me)||!confirm('Удалить?'))return;db.chats=db.chats.filter(c=>c.id!==id);save();main();admin()}
+function apply(){if(!isAdmin(me))return;
+ const u=Object.values(db.users).find(x=>[x.id,x.phone,x.un].includes($('#q').value.trim().replace('@',''))),k=$('#k').value,v=$('#v').value.trim();
+ if(!u)return toast('Игрок не найден');
+ if(isAdmin(u.id)&&u.id!==me)return toast('Нельзя менять другого админа');
+ const take=v[0]==='-',x=v.replace(/^-/,'');
+ if(k==='stars'||k==='gram'){if(!Number.isFinite(+v))return toast('Нужно число');u[k]=Math.max(0,u[k]+ +v)}
+ else if(k==='premium')u.premium=!take
+ else if(k==='ban'){if(!confirm('Снести аккаунт?'))return;u.banned=true}
+ else if(k==='nft'){if(!gift(x))return toast('Нет такого подарка');if(take){const i=u.nft.findIndex(n=>n.g===x);if(i>=0)u.nft.splice(i,1)}else u.nft.push({g:x,num:++db.serial,model:'Admin'})}
+ else if(k==='badges'){if(!BADGES.includes(x))return toast('Нет такой верификации');u.badges=u.badges.filter(b=>b!==x);if(!take)u.badges.push(x)}
+ else{const val=v.replace('@','');if(!val||Object.values(db.users).some(o=>o!==u&&o[k]===val))return toast('Пусто или занято');u[k]=val}
+ save();toast('Готово');main()}
+me&&U()?main():auth('phone');
+</script>
+<style>.cells{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.tabs{display:flex;flex-wrap:wrap;gap:6px}.strip{overflow:hidden;position:relative;background:var(--bg);border-radius:12px;flex:none}.strip:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ac)}#tape{display:flex}#tape b{flex:0 0 90px;text-align:center;padding:24px 2px;font-size:12px}</style>
+<script>
+GIFTS.push({id:'pin',name:'Creppy Pin',price:0,supply:0,c:260,hidden:true,lottie:null});
+const R=n=>Math.random()*n|0, DAY=864e5;
+const take=n=>{n=+n;if(!Number.isInteger(n)||n<1||U().stars<n){toast('Проверьте ставку и баланс');return false}U().stars-=n;save();return true};
+const give=n=>{U().stars+=n;save()};
+const left=at=>Math.max(0,(at||0)+DAY-Date.now()), hrs=ms=>Math.ceil(ms/36e5)+' ч';
+function claim(key,n){if(left(U()[key]))return false;U()[key]=Date.now();give(n);toast('+'+n+' ⭐');return true}
+function grant(id){const g=gift(id);if(g.supply){if((db.sold[id]||0)>=g.supply)return false;db.sold[id]=(db.sold[id]||0)+1}U().nft.push({g:id});save();return true}
+function menu(){sheet(`<button onclick="profile(me)">Мой профиль</button><button onclick="up()">CreppyUp</button><button onc
